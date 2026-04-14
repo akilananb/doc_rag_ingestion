@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+  <springProperty scope="context" name="SERVICE_NAME"
+                  source="spring.application.name"
+                  defaultValue="publish-worker"/>
+
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %highlight(%-5level) [%cyan(%logger{36})] [trace=%X{traceId} span=%X{spanId}] %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+  <logger name="org.apache.camel"    level="INFO"/>
+  <logger name="io.temporal"         level="INFO"/>
+  <logger name="org.springframework" level="INFO"/>
+
+</configuration>

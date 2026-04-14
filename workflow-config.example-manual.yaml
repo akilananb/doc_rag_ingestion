@@ -1,0 +1,22 @@
+# Example application.yml for manual upload trigger
+creditiq:
+  version: "1"
+
+  deployment:
+    name: "team-manual"
+    aif_namespace: "team-manual-prod"
+
+  connectors:
+    - id: "manual-uploads"
+      connector_type: composite
+      trigger:
+        type: manual
+      mime_routing:
+        default_action: skip
+        rules:
+          - mime_types:
+              - application/pdf
+            parser: pdf
+          - mime_types:
+              - text/plain
+            parser: plain-text

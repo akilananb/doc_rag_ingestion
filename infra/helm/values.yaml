@@ -1,0 +1,63 @@
+namespace: creditiq-dev
+
+# Set global.imageRegistry to pull all service images from Artifactory.
+# Example: global.imageRegistry: artifactory.company.com/artifactory/docker-virtual
+# Leave empty for Tilt local-build dev loop (images loaded directly into kind).
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  envSecretName: creditiq-env
+
+ingestiongatewayservice:
+  enabled: true
+  image:
+    repository: creditiq/ingestiongatewayservice
+    tag: dev
+  service:
+    port: 8081
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+      ephemeral-storage: 256Mi
+    limits:
+      memory: 512Mi
+  env:
+    SPRING_TEMPORAL_CONNECTION_TARGET: temporal-frontend.creditiq-temporal.svc.cluster.local:7233
+    SPRING_TEMPORAL_NAMESPACE: default
+    SPRING_PROFILES_ACTIVE: dev
+
+publishworker:
+  enabled: true
+  image:
+    repository: creditiq/publishworker
+    tag: dev
+  service:
+    port: 8080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+      ephemeral-storage: 256Mi
+    limits:
+      memory: 512Mi
+  env:
+    SPRING_TEMPORAL_CONNECTION_TARGET: temporal-frontend.creditiq-temporal.svc.cluster.local:7233
+    SPRING_TEMPORAL_NAMESPACE: default
+    SPRING_PROFILES_ACTIVE: dev
+
+parsingworker:
+  enabled: true
+  image:
+    repository: creditiq/parsingworker
+    tag: dev
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+      ephemeral-storage: 256Mi
+    limits:
+      memory: 512Mi
+  env:
+    TEMPORAL_HOST: temporal-frontend.creditiq-temporal.svc.cluster.local:7233
+    TEMPORAL_NAMESPACE: default

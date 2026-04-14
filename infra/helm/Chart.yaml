@@ -1,0 +1,6 @@
+apiVersion: v2
+name: creditiq
+description: CreditIQ local dev chart for kind + tilt
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

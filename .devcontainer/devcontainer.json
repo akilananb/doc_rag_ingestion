@@ -1,0 +1,55 @@
+{
+  "name": "CreditIQ Dev",
+  "image": "registry.fedoraproject.org/fedora:41",
+
+  // Install core system tooling and mise inside the container
+  "onCreateCommand": "bash -lc 'set -euo pipefail; dnf install -y --setopt=install_weak_deps=False make podman docker-compose; curl https://mise.run | sh; if ! grep -q \"mise activate bash\" ~/.bashrc 2>/dev/null; then echo \"eval \\\"$(~/.local/bin/mise activate bash)\\\"\" >> ~/.bashrc; fi'",
+  "postCreateCommand": ".devcontainer/post-create.sh",
+
+  // Mount the host Podman socket so `podman compose` / `docker-compose` work
+  // from inside the devcontainer against the host Podman daemon.
+  // On macOS, Podman Desktop maintains /var/run/docker.sock as a stable symlink
+  // to the Podman machine socket (XDG_RUNTIME_DIR is not set on macOS).
+  "containerEnv": {
+    "DOCKER_HOST": "unix:///var/run/podman.sock"
+  },
+  "mounts": [
+    "source=/var/run/docker.sock,target=/var/run/podman.sock,type=bind"
+  ],
+
+  // VS Code extensions for CreditIQ development
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-azuretools.vscode-docker",
+        "redhat.vscode-yaml",
+        "EditorConfig.EditorConfig",
+        "redhat.java",
+        "vscjava.vscode-java-debug",
+        "vscjava.vscode-maven"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/root/.local/share/mise/shims/python",
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+
+  // Forward all local service ports into the devcontainer
+  "forwardPorts": [5432, 9200, 5601, 8080, 7233, 8088, 9000, 9001, 8008],
+  "portsAttributes": {
+    "5432":  { "label": "PostgreSQL" },
+    "9200":  { "label": "Elasticsearch" },
+    "5601":  { "label": "Kibana" },
+    "8080":  { "label": "Embedding Sidecar" },
+    "7233":  { "label": "Temporal gRPC" },
+    "8088":  { "label": "Temporal UI" },
+    "9000":  { "label": "MinIO API" },
+    "9001":  { "label": "MinIO Console" },
+    "8008":  { "label": "Solace SEMP" }
+  }
+}

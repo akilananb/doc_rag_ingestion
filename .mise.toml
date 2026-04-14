@@ -1,0 +1,32 @@
+# mise pins the exact tool versions every dev and CI run uses.
+# Run `make setup` (which calls `mise install`) once after cloning.
+# After that, use `make <target>` for everything — build, test, infra, run.
+#
+# Quick reference:
+#   make setup      — first-time: install tools + bootstrap .env
+#   make dev-all    — start all infrastructure (DB, Temporal, MinIO, …)
+#   make migrate    — apply DB migrations
+#   make run-igw    — run Ingestion Gateway locally
+#   make help       — list all targets
+
+[tools]
+python = "3.12"
+node = "22"
+# Java 21 LTS (Temurin) — required for ./mvnw builds
+java = "temurin-21"
+# docker-compose v2 — required by `podman compose` (podman 4.7+ delegates to this binary)
+# Minimum 2.20.0 for `include:` support in compose.yaml
+docker-compose = "2.34.0"
+# Temporal CLI — for namespace management and workflow inspection against local cluster
+temporal = "1.30.3"
+# OpenSpec CLI — artifact-driven change management workflow
+"npm:@fission-ai/openspec" = "1.2.0"
+# uv — fast Python package manager (replaces pip + setuptools + pip-tools)
+uv = "0.6.10"
+# Flyway CLI — standalone DB migration runner (no JVM service coupling)
+flyway = "12.3.0"
+
+[env]
+# Auto-load .env on cd into this directory.
+# Secrets stay out of source control; .env is gitignored.
+_.file = ".env"

@@ -1,0 +1,18 @@
+# Build artifacts — never needed inside Docker (the Dockerfile rebuilds these)
+**/target/
+**/*.jar
+**/*.class
+
+# Python virtual environments and cache — rebuilt inside container
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Dev-only dirs with no build role
+.git/
+.vscode/
+compose/
+
+# macOS noise
+**/.DS_Store

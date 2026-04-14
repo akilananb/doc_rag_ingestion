@@ -1,0 +1,74 @@
+# Example application.yml for a poll-based connector
+creditiq:
+  version: "1"
+
+  deployment:
+    name: "team-alpha"
+    aif_namespace: "team-alpha-prod"
+
+  connectors:
+    - id: "filenet-main"
+      connector_type: filenet
+      credentials:
+        username: ${FILENET_USERNAME}
+        password: ${FILENET_PASSWORD}
+      settings:
+        repository_url: "http://filenet.internal:9080/wsi/FNCEWS40MTOM/"
+        object_store: "OS1"
+      trigger:
+        type: poll
+        poll:
+          schedule_cron: "0 * * * *"    # Every hour
+          cursor_field: modified_date
+      mime_routing:
+        default_action: skip
+        rules:
+          - mime_types:
+              - application/pdf
+            parser: pdf
+          - mime_types:
+              - text/plain
+              - text/html
+            parser: plain-text
+          - mime_types:
+              - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+              - application/msword
+            parser: docx
+
+  workflow_policy:
+    workflow_execution_timeout: PT2H
+    activity_schedule_to_close_timeout: PT5M
+    activity_retry:
+      max_attempts: 3
+      initial_interval: PT10S
+      backoff_coefficient: 2.0
+
+  # staging_store controls where raw document bytes are held between FetchDocumentActivity
+  # and ParseDocumentActivity. Bytes never travel through Temporal payloads.
+  #
+  # Default: db — uses the application PostgreSQL database (document_staging table).
+  # No extra infrastructure required. Switch to 'object-store' for high-volume deployments,
+  # or 'filesystem' for local dev with an NFS-mounted shared volume.
+  staging_store:
+    backend: db   # db (default, uses app PostgreSQL) | object-store (S3-compatible) | filesystem (NFS/local)
+
+# Example object-store configuration (uncomment to use MinIO/S3):
+# creditiq:
+#   staging_store:
+#     backend: object-store
+#     object_store:
+#       endpoint: http://minio:9000
+#       bucket: creditiq-staging
+#       credentials:
+#         access_key: ${MINIO_ACCESS_KEY}
+#         secret_key: ${MINIO_SECRET_KEY}
+
+# Example filesystem/NFS configuration (for local dev with compose/nas.yaml):
+# creditiq:
+#   staging_store:
+#     backend: filesystem
+#     filesystem_root: /mnt/nas   # must be the same path in both IGW and ParsingWorker containers
+#
+# Also set in parsingworker environment:
+#   STAGING_STORE_BACKEND=filesystem
+#   STAGING_STORE_FS_ROOT=/mnt/nas

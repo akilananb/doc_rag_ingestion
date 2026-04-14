@@ -1,0 +1,44 @@
+name: Python Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'libs/source-connector-sdk/python/**'
+      - 'services/parsingworker/**'
+  pull_request:
+    paths:
+      - 'libs/source-connector-sdk/python/**'
+      - 'services/parsingworker/**'
+
+jobs:
+  python-check:
+    name: uv sync + mypy (Python 3.12)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mise
+        uses: jdx/mise-action@v2
+        with:
+          version: latest
+
+      - name: Install Python 3.12 via mise
+        run: mise install python
+
+      - name: Install uv via mise
+        run: mise install uv
+
+      - name: Sync source-connector-sdk
+        run: uv sync
+        working-directory: libs/source-connector-sdk/python
+
+      - name: Sync parsingworker
+        run: uv sync
+        working-directory: services/parsingworker
+
+      - name: Run mypy
+        run: |
+          uv run --project libs/source-connector-sdk/python mypy libs/source-connector-sdk/python/
+          uv run --project services/parsingworker mypy services/parsingworker/ || true

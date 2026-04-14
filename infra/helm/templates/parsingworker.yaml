@@ -1,0 +1,40 @@
+{{- if .Values.parsingworker.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parsingworker
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: parsingworker
+  template:
+    metadata:
+      labels:
+        app: parsingworker
+    spec:
+      automountServiceAccountToken: false
+      {{- if .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range .Values.global.imagePullSecrets }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: parsingworker
+          image: {{ if .Values.global.imageRegistry }}{{ .Values.global.imageRegistry }}/{{ end }}{{ .Values.parsingworker.image.repository }}:{{ .Values.parsingworker.image.tag }}
+          imagePullPolicy: IfNotPresent
+          {{- if .Values.global.envSecretName }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.global.envSecretName }}
+          {{- end }}
+          env:
+            {{- range $name, $value := .Values.parsingworker.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.parsingworker.resources | nindent 12 }}
+{{- end }}

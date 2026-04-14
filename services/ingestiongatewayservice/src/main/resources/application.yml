@@ -1,0 +1,53 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB    # one file per /stage call
+      file-size-threshold: 1MB   # spool files >1 MB to disk to cap heap usage
+      location: ${java.io.tmpdir}/creditiq-uploads
+  application:
+    name: ingestion-gateway-worker
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/creditiq}
+    username: ${DB_USER:creditiq}
+    password: ${DB_PASSWORD:creditiq}
+    driver-class-name: org.postgresql.Driver
+
+  temporal:
+    connection:
+      target: ${TEMPORAL_HOST:127.0.0.1}:${TEMPORAL_PORT:7233}
+    namespace: ${TEMPORAL_NAMESPACE:default}
+    workers:
+      - task-queue: ingestion-gateway-task-queue
+        name: ingestion-gateway-worker
+    workers-auto-discovery:
+      packages:
+        - io.creditiq.ingestion
+
+# Swagger / OpenAPI
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+creditiq:
+  version: "1"
+  deployment:
+    name: "local-dev"
+    aif_namespace: "local-dev"
+  staging_store:
+    backend: db
+    gc_cron: "0 * * * *"   # hourly GC sweep of expired staging entries
+  mime_routing:
+    default_action: text-parse-worker
+    rules:
+      - mime_types: [application/pdf]
+        parser: pdf-parse-worker
+      - mime_types:
+          - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+          - application/msword
+        parser: docx-parse-worker

@@ -1,0 +1,55 @@
+{{- if .Values.publishworker.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: publishworker
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: publishworker
+  template:
+    metadata:
+      labels:
+        app: publishworker
+    spec:
+      automountServiceAccountToken: false
+      {{- if .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range .Values.global.imagePullSecrets }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: publishworker
+          image: {{ if .Values.global.imageRegistry }}{{ .Values.global.imageRegistry }}/{{ end }}{{ .Values.publishworker.image.repository }}:{{ .Values.publishworker.image.tag }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.publishworker.service.port }}
+          {{- if .Values.global.envSecretName }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.global.envSecretName }}
+          {{- end }}
+          env:
+            {{- range $name, $value := .Values.publishworker.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.publishworker.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: publishworker
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: publishworker
+  ports:
+    - name: http
+      port: {{ .Values.publishworker.service.port }}
+      targetPort: {{ .Values.publishworker.service.port }}
+{{- end }}

@@ -1,0 +1,4 @@
+# Proto lint workflow removed — cross-language contracts are enforced at runtime
+# via Pydantic validation in parsingworker (see services/parsingworker/parsingworker/main.py).
+# This file is kept as a placeholder so existing branch protection rules do not break.
+

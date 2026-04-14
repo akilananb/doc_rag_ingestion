@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: publish-worker
+  main:
+    web-application-type: none
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/creditiq}
+    username: ${DB_USER:creditiq}
+    password: ${DB_PASSWORD:creditiq}
+    driver-class-name: org.postgresql.Driver
+  temporal:
+    connection:
+      target: ${TEMPORAL_HOST:127.0.0.1}:${TEMPORAL_PORT:7233}
+    namespace: ${TEMPORAL_NAMESPACE:default}
+    workers:
+      - task-queue: publish-worker-task-queue
+        name: publish-worker
+
+elasticsearch:
+  base-url: ${ELASTICSEARCH_URL:http://localhost:9200}
+  index: ${ELASTICSEARCH_INDEX:creditiq-documents}
+  publish:
+    max-attempts: ${ELASTICSEARCH_PUBLISH_MAX_ATTEMPTS:3}
+  embedding:
+    dims: ${EMBEDDING_DIMS:384}
+
+embedding:
+  base-url: ${EMBEDDING_BASE_URL:http://localhost:8080}
+  api-key: ${EMBEDDING_API_KEY:${OPENROUTER_API_KEY:}}
+  model: ${EMBEDDING_MODEL:openai/text-embedding-3-small}
+  fallback-model: ${EMBEDDING_FALLBACK_MODEL:}
+
+# Override example for OpenRouter:
+#   EMBEDDING_BASE_URL=https://openrouter.ai/api/v1
+#   OPENROUTER_API_KEY=<your-key>

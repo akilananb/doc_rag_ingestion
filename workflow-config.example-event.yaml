@@ -1,0 +1,41 @@
+# Example application.yml for an event-based connector
+creditiq:
+  version: "1"
+
+  deployment:
+    name: "team-beta"
+    aif_namespace: "team-beta-prod"
+
+  connectors:
+    - id: "sharepoint-hr"
+      connector_type: sharepoint
+      credentials:
+        client_id: ${SHAREPOINT_CLIENT_ID}
+        client_secret: ${SHAREPOINT_CLIENT_SECRET}
+        tenant_id: ${SHAREPOINT_TENANT_ID}
+      settings:
+        site_url: "https://contoso.sharepoint.com/sites/HR"
+        library: "Shared Documents"
+      trigger:
+        type: event
+        event:
+          # Apache Camel endpoint URI — encodes both the broker type and destination.
+          # Swap the component prefix to change brokers with no code changes.
+          # Examples:
+          #   Solace:    solace:queue:creditiq/ingest/sharepoint/hr
+          #   Kafka:     kafka:creditiq-ingest-sharepoint-hr
+          #   RabbitMQ:  rabbitmq:creditiq-exchange?queue=creditiq-ingest-sharepoint-hr
+          #   Webhook:   platform-http:/ingest/webhook
+          camel_endpoint_uri: "solace:queue:creditiq/ingest/sharepoint/hr"
+      mime_routing:
+        default_action: skip
+        rules:
+          - mime_types:
+              - application/pdf
+            parser: pdf
+          - mime_types:
+              - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+            parser: docx
+          - mime_types:
+              - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+            parser: xlsx

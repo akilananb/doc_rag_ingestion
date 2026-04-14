@@ -1,0 +1,107 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "test: igw",
+			"type": "shell",
+			"command": "./mvnw",
+			"args": [
+				"-pl",
+				"services/ingestiongatewayservice",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "test: igw (fix perms)",
+			"type": "shell",
+			"command": "chmod +x mvnw && ./mvnw -pl services/ingestiongatewayservice test",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "test: igw",
+			"type": "shell",
+			"command": "./mvnw",
+			"args": [
+				"-pl",
+				"services/ingestiongatewayservice",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "test: igw",
+			"type": "shell",
+			"command": "./mvnw",
+			"args": [
+				"-pl",
+				"services/ingestiongatewayservice",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "test: igw",
+			"type": "shell",
+			"command": "./mvnw",
+			"args": [
+				"-pl",
+				"services/ingestiongatewayservice",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "test: igw (with deps)",
+			"type": "shell",
+			"command": "./mvnw",
+			"args": [
+				"-pl",
+				"services/ingestiongatewayservice",
+				"-am",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "test: igw (with deps)",
+			"type": "shell",
+			"command": "./mvnw",
+			"args": [
+				"-pl",
+				"services/ingestiongatewayservice",
+				"-am",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "test: igw (with deps)",
+			"type": "shell",
+			"command": "./mvnw",
+			"args": [
+				"-pl",
+				"services/ingestiongatewayservice",
+				"-am",
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		}
+	]
+}

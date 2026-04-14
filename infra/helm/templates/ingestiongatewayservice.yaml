@@ -1,0 +1,55 @@
+{{- if .Values.ingestiongatewayservice.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingestiongatewayservice
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ingestiongatewayservice
+  template:
+    metadata:
+      labels:
+        app: ingestiongatewayservice
+    spec:
+      automountServiceAccountToken: false
+      {{- if .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range .Values.global.imagePullSecrets }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: ingestiongatewayservice
+          image: {{ if .Values.global.imageRegistry }}{{ .Values.global.imageRegistry }}/{{ end }}{{ .Values.ingestiongatewayservice.image.repository }}:{{ .Values.ingestiongatewayservice.image.tag }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.ingestiongatewayservice.service.port }}
+          {{- if .Values.global.envSecretName }}
+          envFrom:
+            - secretRef:
+                name: {{ .Values.global.envSecretName }}
+          {{- end }}
+          env:
+            {{- range $name, $value := .Values.ingestiongatewayservice.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.ingestiongatewayservice.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingestiongatewayservice
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: ingestiongatewayservice
+  ports:
+    - name: http
+      port: {{ .Values.ingestiongatewayservice.service.port }}
+      targetPort: {{ .Values.ingestiongatewayservice.service.port }}
+{{- end }}
