@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dashboard-metrics-scraper
+  namespace: {{ .Values.namespace }}
+  labels:
+    k8s-app: dashboard-metrics-scraper
+spec:
+  selector:
+    k8s-app: dashboard-metrics-scraper
+  ports:
+  - port: 8000
+    targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashboard-metrics-scraper
+  namespace: {{ .Values.namespace }}
+  labels:
+    k8s-app: dashboard-metrics-scraper
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      k8s-app: dashboard-metrics-scraper
+  template:
+    metadata:
+      labels:
+        k8s-app: dashboard-metrics-scraper
+    spec:
+      serviceAccountName: kubernetes-dashboard
+      containers:
+      - name: dashboard-metrics-scraper
+        image: {{ .Values.metricsScraper.image.repository }}:{{ .Values.metricsScraper.image.tag }}
+        imagePullPolicy: {{ .Values.metricsScraper.image.pullPolicy }}
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            scheme: HTTP
+            path: /
+            port: 8000
+          initialDelaySeconds: 30
+          timeoutSeconds: 30
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp-volume
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsUser: 1001
+          runAsGroup: 2001
+        resources: {{ toYaml .Values.metricsScraperResources | nindent 10 }}
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}

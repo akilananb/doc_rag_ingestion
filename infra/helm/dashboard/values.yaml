@@ -1,0 +1,55 @@
+# Default values for kubernetes-dashboard.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# Namespace to deploy the dashboard
+namespace: kubernetes-dashboard
+
+# Service account name
+serviceAccount:
+  name: dashboard-admin
+
+# Cluster role binding
+clusterRoleBinding:
+  name: dashboard-admin-binding
+  clusterRole: cluster-admin
+
+# Image settings
+image:
+  repository: kubernetesui/dashboard
+  tag: v2.7.0
+  pullPolicy: IfNotPresent
+
+# Metrics scraper image
+metricsScraper:
+  image:
+    repository: kubernetesui/metrics-scraper
+    tag: v2.7.0
+    pullPolicy: IfNotPresent
+
+# Service settings
+service:
+  type: ClusterIP
+  port: 443
+  targetPort: 8443
+
+# Deployment settings
+replicas: 1
+
+# Resources
+resources:
+  limits:
+    cpu: 100m
+    memory: 200Mi
+  requests:
+    cpu: 100m
+    memory: 200Mi
+
+# Metrics scraper resources
+metricsScraperResources:
+  limits:
+    cpu: 100m
+    memory: 200Mi
+  requests:
+    cpu: 100m
+    memory: 200Mi

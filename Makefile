@@ -181,7 +181,7 @@ run-igw: _check-env
 
 ## run-publish: Run the Publish Worker locally.
 run-publish: _check-env
-	mise exec -- ./mvnw -pl services/publishworker -am install -DskipTests -q
+	mise exec -- ./mvnw -pl services/publcolll -DskipTests -q
 	set -a && . ./.env && set +a && mise exec -- ./mvnw -pl services/publishworker org.springframework.boot:spring-boot-maven-plugin:run
 
 ## install-parser: Install Python deps for the parsing worker (run once after clone or dep change).

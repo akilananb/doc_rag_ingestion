@@ -28,6 +28,8 @@
     <module>connectors/sharepoint</module>
     <module>connectors/s3</module>
     <module>connectors/composite</module>
+    <module>connectors/solace</module>
+    <module>connectors/solace-verifier</module>
     <module>services/ingestiongatewayservice</module>
     <module>services/publishworker</module>
   </modules>

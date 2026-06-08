@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.creditiq</groupId>
+    <artifactId>creditiq</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>connector-solace-verifier</artifactId>
+  <packaging>jar</packaging>
+  <description>
+    Standalone integration verifier. Publishes a test message to a real Solace broker
+    (plain TCP or TLS) and fetches it back via SolaceConnector to validate end-to-end
+    connectivity, TLS handshake, and payload round-trip integrity.
+  </description>
+
+  <dependencies>
+    <!-- Direct SDK dependency for ConnectorConfig / FetchedDocument types -->
+    <dependency>
+      <groupId>io.creditiq</groupId>
+      <artifactId>source-connector-sdk</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <!-- Connector under test (brings sol-jcsmp transitively) -->
+    <dependency>
+      <groupId>io.creditiq</groupId>
+      <artifactId>connector-solace</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <!-- JCSMP needed directly for publishing test messages and provisioning the queue -->
+    <dependency>
+      <groupId>com.solacesystems</groupId>
+      <artifactId>sol-jcsmp</artifactId>
+      <version>10.24.0</version>
+    </dependency>
+
+    <!-- Logging runtime for standalone execution -->
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <version>1.4.14</version>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Run: mvnw -pl connectors/solace-verifier -am compile exec:java
+                   -Dexec.args="[props file] [queue name]" -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.1.0</version>
+        <configuration>
+          <mainClass>io.creditiq.connector.solace.verifier.SolaceVerifier</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>
